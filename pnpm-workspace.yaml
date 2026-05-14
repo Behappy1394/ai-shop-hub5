@@ -1,0 +1,4 @@
+packages:
+  - "ai-shop-hub"
+  - "api-server"
+  - "lib/*"

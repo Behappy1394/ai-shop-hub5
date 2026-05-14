@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aishop
+      POSTGRES_PASSWORD: aishop_pass
+      POSTGRES_DB: aishopdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aishop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend + Frontend (one container)
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: "postgresql://aishop:aishop_pass@postgres:5432/aishopdb"
+      JWT_SECRET: "change-this-to-a-random-secret-key"
+      NODE_ENV: "production"
+      # FreeKassa (to'lov tizimi)
+      FREEKASSA_MERCHANT_ID: "70561"
+      FREEKASSA_SECRET1: "your-secret1-here"
+      FREEKASSA_SECRET2: "your-secret2-here"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
